@@ -39,5 +39,19 @@
     }));
   }
 
-  root.LAEPart = Object.assign(root.LAEPart || {}, { api: { configured, fetchResults, save, saveParams } });
+  /** Stock Opname (Code.gs v4): sesi terakhir + baris + hitungan + keputusan + pembagian area */
+  async function fetchSo() {
+    return read(await root.fetch(url() + '?action=so&t=' + Date.now()));
+  }
+
+  /** body: { action: 'so_create' | 'so_count' | 'so_admin', ... } */
+  async function soPost(body) {
+    return read(await root.fetch(url(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+    }));
+  }
+
+  root.LAEPart = Object.assign(root.LAEPart || {}, { api: { configured, fetchResults, save, saveParams, fetchSo, soPost } });
 })(window);

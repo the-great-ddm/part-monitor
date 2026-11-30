@@ -806,7 +806,10 @@
     loadInitial();
   }
 
-  L.ui = { addFiles, compute, exportSOQ, soqWorkbook, addPoImages, state, recalcWith, setParams, openSaveDialog, toast, summary, todayISO,
+  /** Baca satu file laporan ADMS → { rep, slot } (dipakai menu Stock Opname). */
+  async function readReport(file) { const rep = await readFile(file); return { rep, slot: slotOf(rep, file.name) }; }
+
+  L.ui = { addFiles, compute, exportSOQ, soqWorkbook, addPoImages, state, recalcWith, setParams, openSaveDialog, toast, summary, todayISO, readReport,
     fmt: { esc, num, rp, rpShort, tgl }, STATUS };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(window);

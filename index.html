@@ -155,6 +155,42 @@
   table.prev { min-width: 640px; } table.prev th { cursor: default; }
   .plog { font-size: 13px; padding-left: 18px; } .plog .when { color: var(--muted); }
   td small.adj { color: #6d28d9; }
+  /* Stock Opname */
+  .so-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .so-top h2 { margin: 0; } .so-top .sp { flex: 1; }
+  .so-err { color: #b42318; font-size: 13px; margin: 6px 0; }
+  .so-me { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 8px 0; }
+  .so-me label, .so-form label { display: flex; flex-direction: column; font-size: 12.5px; font-weight: 600; color: var(--muted); gap: 3px; }
+  .so-me .grow { flex: 1 1 220px; }
+  .so-me input, .so-me select, .so-form input, .so-form textarea, .sotab input { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 14px; color: var(--text); font-weight: 400; }
+  .soi { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; background: #fff; }
+  .soi.pend { border-left: 4px solid #f59e0b; } .soi.re { background: #fff8eb; }
+  .soi-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .soi-h .bin { font: 700 14px ui-monospace, Consolas, monospace; background: var(--text); color: #fff; border-radius: 6px; padding: 1px 7px; }
+  .soi-h code { font: 600 13px ui-monospace, Consolas, monospace; } .soi-h .chip { margin-left: auto; }
+  .soi-n { font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
+  .soi-q { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .soi-q label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+  .soi-q input.qty { width: 96px; font-size: 16px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: right; }
+  .soi .mini, .sotab .mini { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 12.5px; }
+  .soi-o { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .soi-x { display: none; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .soi-x.open { display: flex; }
+  .soi-x label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+  .soi-x input { width: 100px; border: 1px solid var(--line); border-radius: 6px; padding: 6px; font-size: 15px; } .soi-x .w input { width: min(320px, 80vw); }
+  .chip { border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .c-none { background: #eef0f3; color: #5f6b7a; } .c-ok { background: #dff5e6; color: #18794e; } .c-diff { background: #fde2e0; color: #b42318; }
+  .c-conf { background: #ffecd1; color: #b54708; } .c-re { background: #ede9fe; color: #6d28d9; }
+  .so-box { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; } .so-box h3 { margin: 0 0 4px; }
+  #soPanel h3 { font-size: 14px; margin: 18px 0 6px; }
+  .sotab { min-width: 860px; } .sotab th { cursor: default; } .sotab td { vertical-align: top; } .sotab .small { font-size: 12px; }
+  .sotab input.n { width: 80px; padding: 5px 6px; text-align: right; } .sotab input.t { width: 100%; min-width: 140px; padding: 5px 6px; }
+  .sotab tr.pend td { background: #fff8eb; }
+  .bar { height: 6px; background: #eef0f3; border-radius: 3px; overflow: hidden; margin-bottom: 2px; min-width: 80px; } .bar span { display: block; height: 100%; background: #18794e; }
+  .ba-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .ba { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.6; } .ba h4 { margin: 0 0 2px; }
+  .ba .plus { color: #18794e; } .ba .minus { color: #b42318; } .ba .warn { color: #b54708; font-weight: 600; }
+  .seg.wrap { flex-wrap: wrap; display: flex; margin-bottom: 8px; } .seg small { color: inherit; opacity: .7; }
+  .so-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 12px; margin-bottom: 8px; } .so-form .w { grid-column: 1 / -1; }
+  .code-big { font: 700 20px ui-monospace, Consolas, monospace; letter-spacing: .15em; background: #fff4dc; padding: 0 8px; border-radius: 6px; }
   .more { display: flex; justify-content: center; margin-top: 10px; }
   dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; width: min(380px, calc(100vw - 32px)); color: var(--text); }
   dialog::backdrop { background: rgba(20, 28, 38, .45); }
@@ -184,6 +220,7 @@
       <button class="btn" id="btnUpload">Upload Data ADMS</button>
       <button class="btn" id="btnPo">PO Outstanding<span class="pill" id="poCount" hidden></span></button>
       <button class="btn" id="btnParam">Parameter</button>
+      <button class="btn" id="btnSo">Stock Opname<span class="pill" id="soCountPill" hidden></span></button>
       <button class="btn" id="btnSave" hidden>Simpan ke Server</button>
       <button class="btn primary" id="btnExport" disabled>Export SOQ</button>
     </div>
@@ -275,6 +312,90 @@
     <details class="skipped"><summary>Riwayat perubahan</summary><ul class="plog" id="paramLog"></ul></details>
   </section>
 
+  <section class="panel" id="soPanel" hidden>
+    <div class="so-top">
+      <h2>Stock Opname</h2>
+      <div class="seg" id="soTabs"><button data-tab="count" class="on">Hitung</button><button data-tab="admin">Konsolidasi</button></div>
+      <span class="sp"></span>
+      <button class="btn small" id="btnSoSync" hidden>Kirim sekarang</button>
+      <button class="btn small" id="btnSoReload">Muat ulang</button>
+      <button class="btn small" id="btnSoX">Tutup</button>
+    </div>
+    <p class="hint" id="soStatus"></p>
+    <p class="so-err" id="soErr" role="alert" hidden></p>
+
+    <div id="soCount">
+      <div class="so-me">
+        <label>Nama petugas<input id="soMeName" maxlength="40" autocomplete="name" placeholder="nama Anda"></label>
+        <label>Kode SO<input id="soMeCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="dari Kepala Gudang"></label>
+      </div>
+      <p class="hint" id="soCountClosed" hidden></p>
+      <div id="soCountBody">
+        <div class="so-me">
+          <label class="grow">Area<select id="soArea"></select></label>
+          <label class="grow">Cari di area ini<input id="soCountQ" type="search" placeholder="kode, nama, atau bin"></label>
+        </div>
+        <p class="hint" id="soAreaInfo"></p>
+        <div id="soList"></div>
+        <button class="btn small" id="btnSoExtra">+ Barang tidak ada di daftar</button>
+        <p class="hint">Hasil hitung tersimpan dulu di HP ini dan dikirim otomatis. Jika sinyal hilang, data tidak hilang; kirim lagi saat ada sinyal.
+          Salah ketik? Ubah saja angkanya, hitungan terakhir Anda yang dipakai.</p>
+      </div>
+    </div>
+
+    <div id="soAdmin" hidden>
+      <div id="soNew" class="so-box">
+        <h3>Buka sesi SO baru</h3>
+        <p class="hint">Tarik RptStockStatus <b>Part</b> dan <b>Bahan</b> dari ADMS <b>tepat sebelum mulai menghitung</b> (hentikan transaksi selama SO). Angka di file ini menjadi saldo awal.</p>
+        <input type="file" id="soNewFile" multiple accept=".xls,.xlsx,.csv" hidden>
+        <div class="so-me"><button class="btn small" id="btnSoNewPick">Pilih file Stock Status…</button>
+          <label>Tanggal SO<input type="date" id="soNewDate"></label>
+          <button class="btn primary small" id="btnSoCreate">Buka sesi</button></div>
+        <ul class="slots" id="soNewFiles"></ul>
+        <p class="so-err" id="soNewMsg"></p>
+      </div>
+      <div id="soAdminBody" hidden>
+        <p class="hint" id="soSessInfo"></p>
+        <div class="so-me"><button class="btn small" id="btnSoCode">Lihat kode SO petugas</button>
+          <button class="btn primary small" id="btnSoReport">Unduh laporan SO (Excel)</button>
+          <button class="btn small" id="btnSoClose">Tutup sesi SO</button><button class="btn small" id="btnSoReopen" hidden>Buka lagi sesi ini</button></div>
+
+        <h3>Progres &amp; pembagian area</h3>
+        <div class="tablewrap"><table class="sotab">
+          <thead><tr><th class="l">Area</th><th class="l">Petugas (pisahkan koma)</th><th>Selesai</th><th>Selisih</th><th>Beda hitungan</th><th>Hitung ulang</th><th class="l">Yang menghitung</th></tr></thead>
+          <tbody id="soProg"></tbody></table></div>
+        <button class="btn small" id="btnSoAssign">Simpan pembagian area</button>
+
+        <h3>Ringkasan Berita Acara</h3>
+        <div class="ba-wrap" id="soBa"></div>
+
+        <h3>Periksa &amp; putuskan</h3>
+        <p class="hint">Qty fisik otomatis diambil bila semua petugas sama. Bila berbeda (<b>beda hitungan</b>) atau selisih mencurigakan, centang <b>ulang</b> agar dihitung lagi
+          (sebaiknya oleh orang lain), atau isi <b>qty final</b> sendiri. Simpan keputusan dengan PIN.</p>
+        <div class="seg wrap" id="soKinds"></div>
+        <div class="toolbar"><select id="soFArea" aria-label="Area"></select><input type="search" id="soFQ" placeholder="Cari kode, nama, bin…" aria-label="Cari">
+          <span class="count" id="soRowsInfo"></span></div>
+        <div class="tablewrap"><table class="sotab">
+          <thead><tr><th class="l">Lokasi</th><th class="l">Item</th><th>Sistem</th><th class="l">Hitungan</th><th class="l">Hasil</th><th>Selisih</th><th>Qty final</th><th></th><th class="l">Catatan</th></tr></thead>
+          <tbody id="soRows"></tbody></table></div>
+        <button class="btn primary small" id="btnSoFinals" disabled>Simpan keputusan</button>
+
+        <h3>Data Berita Acara</h3>
+        <div class="so-form">
+          <label>Tanggal SO<input type="date" id="soM_date"></label>
+          <label>Sales Operation<input id="soM_unit" maxlength="80"></label>
+          <label>PPN %<input type="number" id="soM_ppn" min="0" step="any"></label>
+          <label class="w">Catatan Part<textarea id="soM_note_part" rows="3"></textarea></label>
+          <label class="w">Catatan Bahan<textarea id="soM_note_bahan" rows="3"></textarea></label>
+          <label>Dibuat oleh<input id="soS_made" maxlength="60"></label><label>Jabatan<input id="soS_made_title" maxlength="60" placeholder="Pelaksana ST/ADH"></label>
+          <label>Mengetahui<input id="soS_known" maxlength="60"></label><label>Jabatan<input id="soS_known_title" maxlength="60" placeholder="SOM"></label>
+          <label>Menyetujui<input id="soS_approved" maxlength="60"></label><label>Jabatan<input id="soS_approved_title" maxlength="60" placeholder="Kepala Cabang"></label>
+        </div>
+        <button class="btn small" id="btnSoMeta">Simpan data Berita Acara</button>
+      </div>
+    </div>
+  </section>
+
   <section id="dash" hidden>
     <div class="cards" id="cards"></div>
     <div class="panel">
@@ -317,6 +438,21 @@
     </div>
   </form>
 </dialog>
+<dialog id="soXDlg">
+  <form id="soXForm" method="dialog">
+    <h2>Barang tidak ada di daftar</h2>
+    <p class="hint">Barang fisik ada, tetapi tidak ada di daftar SO (stok sistem 0 atau salah lokasi). Dicatat sebagai selisih +.</p>
+    <label>Kode barang<input id="soXCode" list="soCodes" autocomplete="off" spellcheck="false" required></label>
+    <label>Nama (bila kode baru)<input id="soXName" maxlength="80"></label>
+    <label>Kategori<select id="soXCat"><option value="PART">Part</option><option value="BAHAN">Bahan</option></select></label>
+    <label>Storage bin (tempat ditemukan)<input id="soXBin" maxlength="30"></label>
+    <label>Qty fisik<input id="soXQty" type="number" inputmode="decimal" min="0" step="any" required></label>
+    <label>Keterangan<input id="soXNote" maxlength="200"></label>
+    <p class="dlg-msg" id="soXMsg"></p>
+    <div class="upload-foot"><button class="btn primary" type="submit">Tambah</button><button class="btn" type="button" id="btnSoXCancel">Batal</button></div>
+  </form>
+</dialog>
+<datalist id="soCodes"></datalist>
 <div class="toast" id="toast" role="status" hidden></div>
 <footer>MAD = Demand 6 bulan ÷ 6 · Stock Level = (Lead time + Siklus order + Safety stock) ÷ 30 · MIP = Stock Level × MAD · SOQ = MIP − Stock − On Order · Stock = Gudang + DMS + DPS Langkat · On Order = PO yang belum datang</footer>
 
@@ -331,5 +467,7 @@
 <script src="src/api.js"></script>
 <script src="src/ui.js"></script>
 <script src="src/paramui.js"></script>
+<script src="src/so.js"></script>
+<script src="src/soui.js"></script>
 </body>
 </html>
