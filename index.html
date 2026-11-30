@@ -29,7 +29,17 @@
   .brand h1 { margin: 0; font-size: 17px; }
   .brand h1 span { color: var(--accent); }
   .brand p { margin: 0; color: var(--muted); font-size: 12.5px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Navigasi: tab di header (laptop) / bar bawah (HP). Satu menu = satu halaman (body[data-view]). */
+  .nav { display: flex; gap: 2px; }
+  .nav a { position: relative; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .nav a:hover { background: #f1f3f5; color: var(--text); }
+  .nav a.on { background: #fde8eb; color: var(--accent); }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+  .nav em { font-style: normal; }
+  .pill { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px; text-align: center; font-style: normal; }
+  body:not([data-view="dashboard"]) [data-v="dashboard"], body:not([data-view="po"]) [data-v="po"],
+  body:not([data-view="so"]) [data-v="so"], body:not([data-view="param"]) [data-v="param"] { display: none !important; }
+  .viewbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-bottom: 12px; }
 
   .btn { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
   .btn:hover { background: #f1f3f5; }
@@ -108,7 +118,7 @@
   .card.c-incoming { border-left-color: #14a3a3; } .card.c-special { border-left-color: #7c3aed; }
   .cat { font-size: 11px; font-weight: 700; color: var(--muted); }
 
-  .btn .pill { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--text); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
   .po { border: 1px solid var(--line); border-radius: 8px; margin-top: 10px; overflow-x: auto; }
   .po-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 8px 10px; background: #f6f8fa; }
   .po-head code { font: 700 13px ui-monospace, Consolas, monospace; }
@@ -162,15 +172,24 @@
   .so-me label, .so-form label { display: flex; flex-direction: column; font-size: 12.5px; font-weight: 600; color: var(--muted); gap: 3px; }
   .so-me .grow { flex: 1 1 220px; }
   .so-me input, .so-me select, .so-form input, .so-form textarea, .sotab input { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: #fff; font-size: 14px; color: var(--text); font-weight: 400; }
-  .soi { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; background: #fff; }
+  .soi { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; margin-bottom: 6px; background: #fff; }
+  .soi.done { background: #f6fbf8; }
+  .so-who { display: flex; gap: 10px; align-items: center; font-size: 13px; margin: 6px 0; color: var(--muted); }
+  .linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-weight: 600; text-decoration: underline; }
+  .so-sticky { position: sticky; top: var(--hdr, 0px); z-index: 4; background: var(--card); margin: 0 -16px 8px; padding: 8px 16px 6px; border-bottom: 1px solid var(--line); }
+  .so-row { display: flex; gap: 6px; } .so-row select { flex: 1 1 55%; min-width: 0; } .so-row input { flex: 1 1 45%; min-width: 0; }
+  .so-row select, .so-row input { border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; font-size: 14px; }
+  .so-sticky .bar { margin: 6px 0 2px; height: 5px; } .so-info { font-size: 12px; color: var(--muted); }
   .soi.pend { border-left: 4px solid #f59e0b; } .soi.re { background: #fff8eb; }
   .soi-h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .soi-h .bin { font: 700 14px ui-monospace, Consolas, monospace; background: var(--text); color: #fff; border-radius: 6px; padding: 1px 7px; }
   .soi-h code { font: 600 13px ui-monospace, Consolas, monospace; } .soi-h .chip { margin-left: auto; }
-  .soi-n { font-size: 13px; color: var(--muted); margin: 2px 0 6px; }
-  .soi-q { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .soi-n { font-size: 12.5px; color: var(--muted); margin: 1px 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .soi-q { display: flex; gap: 6px; align-items: center; font-size: 13px; }
+  .soi-q .sys { flex: 1; color: var(--muted); white-space: nowrap; } .soi-q .sys b { color: var(--text); font-size: 15px; }
   .soi-q label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-  .soi-q input.qty { width: 96px; font-size: 16px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: right; }
+  .soi-q input.qty { width: 88px; font-size: 17px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; text-align: right; }
+  .soi-q .ic { min-width: 40px; height: 36px; padding: 0 8px; font-size: 14px; font-weight: 700; }
   .soi .mini, .sotab .mini { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 8px; cursor: pointer; font-size: 12.5px; }
   .soi-o { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .soi-x { display: none; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .soi-x.open { display: flex; }
@@ -202,9 +221,27 @@
     font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); z-index: 10; max-width: calc(100vw - 32px); }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 16px 24px; }
 
+  @media (max-width: 767px) {
+    header { position: static; }
+    .so-sticky { top: 0; margin: 0 -12px 8px; padding: 8px 12px 6px; }
+    #soPanel .so-top h2 { font-size: 15px; }
+    header .wrap { padding-top: 8px; padding-bottom: 8px; }
+    .brand h1 { font-size: 16px; } .brand p { font-size: 12px; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid var(--line);
+      justify-content: space-around; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -2px 10px rgba(0, 0, 0, .06); }
+    .nav a { flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 11px; border-radius: 10px; }
+    .nav a.on { background: none; } .nav a.on svg { background: #fde8eb; border-radius: 999px; padding: 3px 14px; width: 50px; height: 26px; }
+    .nav svg { width: 22px; height: 22px; }
+    .nav em.lg { display: none; }
+    .nav .pill { position: absolute; top: 2px; left: calc(50% + 10px); }
+    body { padding-bottom: 72px; }
+    main { padding-top: 10px; }
+    .toast { bottom: 86px; }
+    .viewbar { justify-content: stretch; } .viewbar .btn { flex: 1; padding: 8px 6px; }
+    .panel { padding: 12px; }
+  }
   @media (max-width: 600px) {
     .card .v { font-size: 20px; }
-    .actions .btn { padding: 7px 10px; }
     th, td { padding: 6px 8px; }
   }
 </style>
@@ -216,19 +253,22 @@
       <h1><span>Daya-LAE</span> Part Monitor</h1>
       <p id="meta">Bengkel Daya Daihatsu Medan</p>
     </div>
-    <div class="actions">
-      <button class="btn" id="btnUpload">Upload Data ADMS</button>
-      <button class="btn" id="btnPo">PO Outstanding<span class="pill" id="poCount" hidden></span></button>
-      <button class="btn" id="btnParam">Parameter</button>
-      <button class="btn" id="btnSo">Stock Opname<span class="pill" id="soCountPill" hidden></span></button>
-      <button class="btn" id="btnSave" hidden>Simpan ke Server</button>
-      <button class="btn primary" id="btnExport" disabled>Export SOQ</button>
-    </div>
+    <nav class="nav" id="nav" aria-label="Menu">
+      <a href="#dashboard" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a>
+      <a href="#po" data-view="po"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><span>PO<em class="lg"> Outstanding</em></span><b class="pill" id="poCount" hidden></b></a>
+      <a href="#so" data-view="so"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M8 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2"/><path d="m9 14 2 2 4-4"/></svg><span>Stock Opname</span><b class="pill" id="soCountPill" hidden></b></a>
+      <a href="#param" data-view="param"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Parameter</span></a>
+    </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="panel" id="uploadPanel" hidden>
+  <div class="viewbar" data-v="dashboard">
+    <button class="btn" id="btnUpload">Upload Data ADMS</button>
+    <button class="btn" id="btnSave" hidden>Simpan ke Server</button>
+    <button class="btn primary" id="btnExport" disabled>Export SOQ</button>
+  </div>
+  <section class="panel" id="uploadPanel" data-v="dashboard" hidden>
     <h2>Upload export ADMS</h2>
     <p class="hint">Masukkan 4 laporan mentah sekaligus, tanpa dirapikan: Penjualan Part, Pengeluaran Bahan, Stock Status Part, dan Stock Status Bahan. Jenis laporan dikenali otomatis. File dibaca di perangkat ini saja.</p>
     <div class="drop" id="drop" tabindex="0" role="button">
@@ -245,7 +285,7 @@
     </div>
   </section>
 
-  <section class="panel" id="poPanel" hidden>
+  <section class="panel" id="poPanel" data-v="po" hidden>
     <h2>PO Outstanding</h2>
     <p class="hint">Barang yang sudah dipesan tetapi belum datang mengurangi SOQ. Tempel (Ctrl+V) atau tarik screenshot layar ADMS:
       <b>daftar PO</b> (Maintain Purchase Order) untuk status dan SAP Doc No., lalu <b>detail tiap PO</b> (Display Purchase Order) untuk item dan qty.
@@ -260,11 +300,11 @@
     <div class="upload-foot">
       <button class="btn primary" id="btnPoSave" hidden>Simpan PO ke Server</button>
       <button class="btn" id="btnPoAdd">Tambah PO manual</button>
-      <button class="btn" id="btnPoClose">Tutup</button>
+
     </div>
   </section>
 
-  <section class="panel" id="paramPanel" hidden>
+  <section class="panel" id="paramPanel" data-v="param" hidden>
     <h2>Parameter rumus</h2>
     <p class="hint">Stock Level = (Lead time + Siklus order + Safety stock) ÷ 30 → MIP = Stock Level × MAD × Pengali → SOQ = MIP − Stock − On Order.
       Part = satu supplier (ATPM). Bahan dibagi per supplier berdasarkan <b>awalan kode</b> (awalan terpanjang yang cocok menang; supplier tanpa awalan = bawaan).
@@ -306,40 +346,41 @@
       <button class="btn primary" id="btnParamSave" disabled>Simpan &amp; terapkan</button>
       <button class="btn" id="btnParamUndo" disabled>Batalkan perubahan</button>
       <button class="btn" id="btnParamDefault" title="Isi ulang dengan rumus Excel awal (belum disimpan sampai Anda klik Simpan)">Kembalikan ke bawaan</button>
-      <button class="btn" id="btnParamClose">Tutup</button>
+
       <span class="hint" id="paramState" style="margin:0"></span>
     </div>
     <details class="skipped"><summary>Riwayat perubahan</summary><ul class="plog" id="paramLog"></ul></details>
   </section>
 
-  <section class="panel" id="soPanel" hidden>
+  <section class="panel" id="soPanel" data-v="so" hidden>
     <div class="so-top">
       <h2>Stock Opname</h2>
       <div class="seg" id="soTabs"><button data-tab="count" class="on">Hitung</button><button data-tab="admin">Konsolidasi</button></div>
       <span class="sp"></span>
       <button class="btn small" id="btnSoSync" hidden>Kirim sekarang</button>
-      <button class="btn small" id="btnSoReload">Muat ulang</button>
-      <button class="btn small" id="btnSoX">Tutup</button>
+      <button class="btn small" id="btnSoReload" title="Ambil data terbaru dari server">↻ Muat ulang</button>
     </div>
     <p class="hint" id="soStatus"></p>
     <p class="so-err" id="soErr" role="alert" hidden></p>
 
     <div id="soCount">
-      <div class="so-me">
-        <label>Nama petugas<input id="soMeName" maxlength="40" autocomplete="name" placeholder="nama Anda"></label>
-        <label>Kode SO<input id="soMeCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="dari Kepala Gudang"></label>
+      <div class="so-me" id="soMeEdit">
+        <label class="grow">Nama petugas<input id="soMeName" list="soNames" maxlength="40" autocomplete="off" placeholder="pilih / ketik nama Anda"></label>
+        <label>Kode SO<input id="soMeCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4 angka"></label>
+        <button class="btn small" id="btnSoMeOk">OK</button>
       </div>
+      <datalist id="soNames"></datalist>
+      <div class="so-who" id="soMeShow" hidden><span>Petugas: <b id="soWho"></b></span><button class="linkbtn" id="btnSoWho">ganti</button></div>
       <p class="hint" id="soCountClosed" hidden></p>
       <div id="soCountBody">
-        <div class="so-me">
-          <label class="grow">Area<select id="soArea"></select></label>
-          <label class="grow">Cari di area ini<input id="soCountQ" type="search" placeholder="kode, nama, atau bin"></label>
+        <div class="so-sticky">
+          <div class="so-row"><select id="soArea" aria-label="Area"></select><input id="soCountQ" type="search" placeholder="Cari kode / nama / bin" aria-label="Cari di area ini"></div>
+          <div class="bar"><span id="soAreaBar"></span></div>
+          <div class="so-info" id="soAreaInfo"></div>
         </div>
-        <p class="hint" id="soAreaInfo"></p>
         <div id="soList"></div>
         <button class="btn small" id="btnSoExtra">+ Barang tidak ada di daftar</button>
-        <p class="hint">Hasil hitung tersimpan dulu di HP ini dan dikirim otomatis. Jika sinyal hilang, data tidak hilang; kirim lagi saat ada sinyal.
-          Salah ketik? Ubah saja angkanya, hitungan terakhir Anda yang dipakai.</p>
+        <p class="hint">Tersimpan dulu di HP dan terkirim otomatis — aman walau sinyal hilang. Salah ketik? Ubah saja angkanya.</p>
       </div>
     </div>
 
@@ -396,7 +437,7 @@
     </div>
   </section>
 
-  <section id="dash" hidden>
+  <section id="dash" data-v="dashboard" hidden>
     <div class="cards" id="cards"></div>
     <div class="panel">
       <div class="toolbar">
@@ -454,7 +495,7 @@
 </dialog>
 <datalist id="soCodes"></datalist>
 <div class="toast" id="toast" role="status" hidden></div>
-<footer>MAD = Demand 6 bulan ÷ 6 · Stock Level = (Lead time + Siklus order + Safety stock) ÷ 30 · MIP = Stock Level × MAD · SOQ = MIP − Stock − On Order · Stock = Gudang + DMS + DPS Langkat · On Order = PO yang belum datang</footer>
+<footer data-v="dashboard">MAD = Demand 6 bulan ÷ 6 · Stock Level = (Lead time + Siklus order + Safety stock) ÷ 30 · MIP = Stock Level × MAD · SOQ = MIP − Stock − On Order · Stock = Gudang + DMS + DPS Langkat · On Order = PO yang belum datang</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="src/calc.js"></script>

@@ -159,7 +159,7 @@
 
   function open(show) {
     $('paramPanel').hidden = !show;
-    if (show) { render(); root.scrollTo(0, 0); }
+    if (show) render();
   }
 
   // ---------- Simpan ----------
@@ -232,8 +232,6 @@
   }
 
   function init() {
-    $('btnParam').addEventListener('click', () => open($('paramPanel').hidden));
-    $('btnParamClose').addEventListener('click', () => open(false));
     $('btnParamSave').addEventListener('click', save);
     $('btnParamUndo').addEventListener('click', () => { st.draft = P.clone(active()); render(); });
     $('btnParamDefault').addEventListener('click', () => { st.draft = P.clone(P.DEFAULT_SETTINGS); render(); });
@@ -271,14 +269,15 @@
   }
 
   L.paramUi = {
+    open,
     /** Dipanggil ui.js setelah parameter dari server dimuat. */
     serverLoaded() {
       if (st.draft && !changes().length) st.draft = null; // tidak ada draf: ikuti server
-      if (!$('paramPanel').hidden) render(); else renderLogOnly();
+      if (doc.body.dataset.view === 'param') render();
     },
     state: st,
   };
-  function renderLogOnly() { if (!$('paramPanel').hidden) renderLog(); }
+
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(window);

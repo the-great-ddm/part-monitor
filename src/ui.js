@@ -626,13 +626,11 @@
 
   function showPo(open) {
     $('poPanel').hidden = !open;
-    if (open) { renderPo(); root.scrollTo(0, 0); }
+    if (open) renderPo();
   }
 
   function initPo() {
     const drop = $('poDrop'), input = $('poFile'), list = $('poList');
-    $('btnPo').addEventListener('click', () => showPo($('poPanel').hidden));
-    $('btnPoClose').addEventListener('click', () => showPo(false));
     $('btnPoSave').addEventListener('click', () => openSaveDialog());
     drop.addEventListener('click', () => input.click());
     drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
@@ -642,7 +640,7 @@
     drop.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) addPoImages(e.dataTransfer.files); });
     // Ctrl+V saat panel PO terbuka: ambil gambar dari clipboard (hasil Snipping Tool / Print Screen)
     doc.addEventListener('paste', (e) => {
-      if ($('poPanel').hidden || !e.clipboardData) return;
+      if (doc.body.dataset.view !== 'po' || !e.clipboardData) return;
       const imgs = Array.from(e.clipboardData.files || []).filter((f) => /^image\//.test(f.type));
       if (imgs.length) { e.preventDefault(); addPoImages(imgs); }
     });
@@ -804,12 +802,34 @@
     });
 
     loadInitial();
+    root.addEventListener('hashchange', route);
+    setTimeout(route, 0); // setelah paramui.js & soui.js siap
   }
+
+  // ---------- Navigasi: satu menu = satu halaman (#dashboard, #po, #so, #param) ----------
+  const VIEWS = ['dashboard', 'po', 'so', 'param'];
+  function route() {
+    let v = String(root.location.hash || '').replace(/^#/, '').split(/[/?]/)[0];
+    if (!VIEWS.includes(v)) v = 'dashboard';
+    const prev = doc.body.dataset.view;
+    doc.body.dataset.view = v;
+    doc.querySelectorAll('#nav a').forEach((a) => {
+      const on = a.dataset.view === v;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (v === 'po') showPo(true);
+    if (v === 'param' && L.paramUi) L.paramUi.open(true);
+    if (v === 'so' && L.soUi) L.soUi.open(true);
+    if (v === 'dashboard' && !state.result) showUpload(true);
+    if (prev !== v) root.scrollTo(0, 0);
+  }
+  const go = (v) => { root.location.hash = '#' + v; };
 
   /** Baca satu file laporan ADMS → { rep, slot } (dipakai menu Stock Opname). */
   async function readReport(file) { const rep = await readFile(file); return { rep, slot: slotOf(rep, file.name) }; }
 
-  L.ui = { addFiles, compute, exportSOQ, soqWorkbook, addPoImages, state, recalcWith, setParams, openSaveDialog, toast, summary, todayISO, readReport,
+  L.ui = { go, addFiles, compute, exportSOQ, soqWorkbook, addPoImages, state, recalcWith, setParams, openSaveDialog, toast, summary, todayISO, readReport,
     fmt: { esc, num, rp, rpShort, tgl }, STATUS };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(window);

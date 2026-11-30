@@ -141,14 +141,15 @@
     const pend = st.queue.counts[r.line_id] ? ' pend' : '';
     const v = (f) => (mine && mine[f] != null && mine[f] !== 0 && mine[f] !== '' ? esc(mine[f]) : '');
     const open = mine && (mine.damaged || mine.expired || mine.pack_damaged || mine.note) ? ' open' : '';
-    return `<div class="soi${pend}${r.recount ? ' re' : ''}" data-line="${esc(r.line_id)}">
+    const done = mine && mine.qty != null ? ' done' : '';
+    return `<div class="soi${pend}${done}${r.recount ? ' re' : ''}" data-line="${esc(r.line_id)}">
       <div class="soi-h"><span class="bin">${esc(r.bin || '–')}</span><code>${esc(r.item_code)}</code><span class="chip ${cc}">${r.recount ? 'Hitung ulang' : cl}</span></div>
       <div class="soi-n">${esc(r.item_name)}${r.extra_by ? ' <i>(tidak ada di sistem)</i>' : ''}${r.sloc !== '1000' && r.sloc !== '3000' ? ` · SLOC ${esc(r.sloc)}` : ''}</div>
       <div class="soi-q">
-        <span>Sistem <b>${num(r.system_qty, 2)}</b></span>
-        <label>Fisik <input class="qty" data-f="qty" type="number" inputmode="decimal" min="0" step="any" value="${mine && mine.qty != null ? esc(mine.qty) : ''}" aria-label="Qty fisik ${esc(r.item_code)}"></label>
-        <button class="mini eq" data-act="eq" title="Isi sama dengan sistem">= Sistem</button>
-        <button class="mini" data-act="more" aria-expanded="${!!open}">Kondisi / catatan</button>
+        <span class="sys">Sistem <b>${num(r.system_qty, 2)}</b></span>
+        <input class="qty" data-f="qty" type="number" inputmode="decimal" min="0" step="any" placeholder="fisik" value="${mine && mine.qty != null ? esc(mine.qty) : ''}" aria-label="Qty fisik ${esc(r.item_code)}">
+        <button class="mini ic eq" data-act="eq" title="Isi sama dengan sistem" aria-label="Sama dengan sistem">=</button>
+        <button class="mini ic" data-act="more" title="Kondisi rusak / kadaluarsa & catatan" aria-label="Kondisi dan catatan" aria-expanded="${!!open}">⋯</button>
       </div>
       ${others.length ? `<div class="soi-o">Dihitung juga: ${others.map((c) => `${esc(c.counter)} ${num(c.qty, 2)}`).join(', ')}</div>` : ''}
       <div class="soi-x${open}">
@@ -161,8 +162,14 @@
   }
 
   function renderCount() {
-    $('soMeName').value = st.me.name;
-    $('soMeCode').value = st.me.code;
+    const meReady = !!(st.me.name && st.me.code) && !st.editMe;
+    $('soMeEdit').hidden = meReady;
+    $('soMeShow').hidden = !meReady;
+    $('soWho').textContent = st.me.name;
+    if (doc.activeElement !== $('soMeName')) $('soMeName').value = st.me.name;
+    if (doc.activeElement !== $('soMeCode')) $('soMeCode').value = st.me.code;
+    const names = [...new Set(((st.data && st.data.assign) || []).map((a) => String(a.counter).trim()).filter(Boolean))];
+    $('soNames').innerHTML = names.map((n) => `<option value="${esc(n)}">`).join('');
     const open = isOpen();
     $('soCountBody').hidden = !open;
     $('soCountClosed').hidden = open;
@@ -173,13 +180,20 @@
     const list = st.rows.filter((r) => (st.me.area ? r.area === st.me.area : false)
       && (!q || r.item_code.includes(q) || String(r.item_name).toUpperCase().includes(q) || String(r.bin).toUpperCase().includes(q)));
     const recount = st.rows.filter((r) => r.recount && r.area === st.me.area);
-    const done = list.filter((r) => r.counts.some((c) => sameName(c.counter, st.me.name)) || st.queue.counts[r.line_id]).length;
-    $('soAreaInfo').textContent = st.me.area ? `${done} dari ${list.length} baris sudah Anda hitung${recount.length ? ` · ${recount.length} diminta hitung ulang (di atas)` : ''}` : 'Pilih area yang Anda hitung.';
+    areaInfo(recount.length);
     const sorted = list.slice().sort((a, b) => (b.recount - a.recount));
     $('soList').innerHTML = sorted.map(countCard).join('') || (st.me.area ? '<p class="hint">Tidak ada barang yang cocok.</p>' : '');
     const dash = ((U.state.result && U.state.result.items) || []).map((x) => [x.item_code, x.item_name]);
     $('soCodes').innerHTML = [...new Map([...dash, ...st.rows.map((r) => [r.item_code, r.item_name])]).entries()].slice(0, 3000)
       .map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join('');
+  }
+
+  /** Progres petugas di area terpilih (bilah & teks di bagian yang menempel). */
+  function areaInfo(nRecount = 0) {
+    const list = st.rows.filter((r) => r.area === st.me.area);
+    const done = list.filter((r) => r.counts.some((c) => sameName(c.counter, st.me.name)) || (st.queue.counts[r.line_id] && st.queue.counts[r.line_id].qty != null)).length;
+    $('soAreaInfo').textContent = st.me.area ? `${done} / ${list.length} sudah Anda hitung${nRecount ? ` · ${nRecount} hitung ulang (di atas)` : ''}` : 'Pilih area yang Anda hitung.';
+    $('soAreaBar').style.width = (st.me.area && list.length ? Math.round(done / list.length * 100) : 0) + '%';
   }
 
   function queueCount(lineId, patch) {
@@ -201,8 +215,9 @@
       const [cc, cl] = CHIP[nr.status];
       const chip = el.querySelector('.chip');
       chip.className = 'chip ' + cc; chip.textContent = nr.recount ? 'Hitung ulang' : cl;
-      el.classList.add('pend');
+      el.classList.add('pend', 'done');
     }
+    areaInfo(st.rows.filter((r) => r.recount && r.area === st.me.area).length);
     renderStatus();
     clearTimeout(queueCount.t);
     queueCount.t = setTimeout(sync, 4000); // kirim otomatis sebentar setelah berhenti mengetik
@@ -413,21 +428,29 @@
   // ---------- Init ----------
   function open(show) {
     $('soPanel').hidden = !show;
-    if (show) { root.scrollTo(0, 0); render(); refresh(); }
+    if (show) { render(); refresh(); }
   }
 
   function init() {
     st.me = { ...st.me, ...load(ME_KEY, {}) };
     st.queue = { session_id: '', counts: {}, extras: [], ...load(Q_KEY, {}) };
-    $('btnSo').addEventListener('click', () => open($('soPanel').hidden));
-    $('btnSoX').addEventListener('click', () => open(false));
     $('soTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.tab = b.dataset.tab; render(); } });
     $('btnSoSync').addEventListener('click', sync);
     $('btnSoReload').addEventListener('click', () => refresh());
-    for (const id of ['soMeName', 'soMeCode']) $(id).addEventListener('change', () => {
-      st.me.name = $('soMeName').value.trim(); st.me.code = $('soMeCode').value.trim();
-      save(ME_KEY, st.me); rebuild(); render(); sync();
+    const setMe = () => {
+      // nama disamakan dengan ejaan di pembagian area (mis. "bagas" → "Bagas") agar tidak dianggap orang lain
+      const typed = $('soMeName').value.trim();
+      const known = ((st.data && st.data.assign) || []).map((a) => String(a.counter).trim()).find((n) => sameName(n, typed));
+      st.me.name = known || typed; st.me.code = $('soMeCode').value.trim();
+      save(ME_KEY, st.me);
+    };
+    for (const id of ['soMeName', 'soMeCode']) $(id).addEventListener('change', setMe);
+    $('btnSoMeOk').addEventListener('click', () => {
+      setMe();
+      if (!st.me.name || !st.me.code) { st.error = 'Isi nama petugas dan kode SO.'; renderStatus(); return; }
+      st.editMe = false; st.error = ''; rebuild(); render(); sync();
     });
+    $('btnSoWho').addEventListener('click', () => { st.editMe = true; renderCount(); $('soMeName').focus(); });
     $('soArea').addEventListener('change', (e) => { st.me.area = e.target.value; save(ME_KEY, st.me); renderCount(); });
     $('soCountQ').addEventListener('input', (e) => { st.countQ = e.target.value; renderCount(); });
     $('soList').addEventListener('change', onCountChange);
@@ -481,13 +504,17 @@
     $('btnSoNewPick').addEventListener('click', () => $('soNewFile').click());
     $('btnSoCreate').addEventListener('click', createSession);
     $('soNewDate').value = U.todayISO();
+    // tinggi header yang menempel (laptop) → bilah area SO menempel tepat di bawahnya
+    const setHdr = () => { const h = doc.querySelector('header'); doc.documentElement.style.setProperty('--hdr', (getComputedStyle(h).position === 'sticky' ? h.offsetHeight : 0) + 'px'); };
+    setHdr(); root.addEventListener('resize', setHdr);
 
     // sinkron berkala selama panel terbuka
-    setInterval(() => { if (!$('soPanel').hidden && !doc.hidden) { if (pendingCount()) sync(); else refresh(true); } }, 30000);
+    // hitungan tertunda dikirim di halaman mana pun; data baru diambil hanya saat halaman SO terlihat
+    setInterval(() => { if (doc.hidden) return; if (pendingCount()) sync(); else if (doc.body.dataset.view === 'so') refresh(true); }, 30000);
     root.addEventListener('online', sync);
     renderStatus();
   }
 
-  L.soUi = { state: st, refresh, sync, rebuild };
+  L.soUi = { open, state: st, refresh, sync, rebuild };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
 })(window);
