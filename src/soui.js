@@ -162,14 +162,18 @@
   }
 
   function renderCount() {
-    const meReady = !!(st.me.name && st.me.code) && !st.editMe;
+    // nama hanya dari pembagian area yang dibuat Kepala Gudang (tidak diketik bebas)
+    const names = [...new Set(((st.data && st.data.assign) || []).map((a) => String(a.counter).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const listed = names.some((n) => n === st.me.name);
+    const meReady = !!(st.me.name && st.me.code) && listed && !st.editMe;
     $('soMeEdit').hidden = meReady;
     $('soMeShow').hidden = !meReady;
     $('soWho').textContent = st.me.name;
-    if (doc.activeElement !== $('soMeName')) $('soMeName').value = st.me.name;
+    $('soMeName').innerHTML = names.length
+      ? '<option value="">Pilih nama Anda…</option>' + names.map((n) => `<option${n === st.me.name ? ' selected' : ''}>${esc(n)}</option>`).join('')
+      : '<option value="">Belum ada pembagian area — hubungi Kepala Gudang</option>';
+    $('soMeName').disabled = !names.length;
     if (doc.activeElement !== $('soMeCode')) $('soMeCode').value = st.me.code;
-    const names = [...new Set(((st.data && st.data.assign) || []).map((a) => String(a.counter).trim()).filter(Boolean))];
-    $('soNames').innerHTML = names.map((n) => `<option value="${esc(n)}">`).join('');
     const open = isOpen();
     $('soCountBody').hidden = !open;
     $('soCountClosed').hidden = open;
@@ -227,7 +231,7 @@
     const el = e.target, card = el.closest('.soi');
     if (!card || !el.dataset.f) return;
     const f = el.dataset.f;
-    if (!st.me.name) { st.error = 'Isi nama petugas dulu.'; renderStatus(); $('soMeName').focus(); return; }
+    if (!st.me.name) { st.error = 'Pilih nama petugas (dan isi kode SO) dulu.'; renderStatus(); $('soMeName').focus(); return; }
     const v = f === 'note' ? el.value.trim() : el.value === '' ? (f === 'qty' ? null : 0) : Number(el.value);
     if (f !== 'note' && v != null && (!Number.isFinite(v) || v < 0)) { el.value = ''; return; }
     queueCount(card.dataset.line, { [f]: v });
@@ -236,7 +240,7 @@
   function addExtra(e) {
     e.preventDefault();
     if (!isOpen()) return;
-    if (!st.me.name) { st.error = 'Isi nama petugas dulu.'; renderStatus(); return; }
+    if (!st.me.name) { st.error = 'Pilih nama petugas (dan isi kode SO) dulu.'; renderStatus(); return; }
     const code = $('soXCode').value.trim().toUpperCase();
     const qty = Number($('soXQty').value);
     if (!code || !Number.isFinite(qty) || qty <= 0) { $('soXMsg').textContent = 'Isi kode barang dan qty fisik.'; return; }
@@ -385,9 +389,28 @@
     return m;
   }
 
-  function downloadReport() {
-    if (!root.XLSX || !session()) return;
+  async function downloadReport() {
+    if (!session()) return;
     const m = { ...meta(), ...readMeta() };
+    const [y, mo, d] = String(m.date || session().date).split('-');
+    const name = `Opname Part Bahan ${d}-${mo}-${y}.xlsx`;
+    const btn = $('btnSoReport'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Menyusun laporan…';
+    try {
+      // laporan siap cetak (border, A4, margin, judul berulang, tanda tangan)
+      const blob = await L.soReport.build(S.reportSheets(st.rows, m), m);
+      const a = doc.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = name;
+      doc.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      return;
+    } catch (e) {
+      st.error = 'Laporan rapi gagal dibuat (' + e.message + '); diunduh versi polos.';
+      renderStatus();
+    } finally {
+      btn.disabled = false; btn.textContent = label;
+    }
+    if (!root.XLSX) return;
     const X = root.XLSX, wb = X.utils.book_new();
     for (const sh of S.reportSheets(st.rows, m)) {
       const ws = X.utils.aoa_to_sheet(sh.aoa);
@@ -395,8 +418,7 @@
       for (const [r, c] of sh.pct || []) { const a = X.utils.encode_cell({ r, c }); if (ws[a]) ws[a].z = '0.00%'; }
       X.utils.book_append_sheet(wb, ws, sh.name);
     }
-    const [y, mo, d] = String(m.date || session().date).split('-');
-    X.writeFile(wb, `Opname Part Bahan ${d}-${mo}-${y}.xlsx`);
+    X.writeFile(wb, name);
   }
 
   async function createSession() {
@@ -438,16 +460,13 @@
     $('btnSoSync').addEventListener('click', sync);
     $('btnSoReload').addEventListener('click', () => refresh());
     const setMe = () => {
-      // nama disamakan dengan ejaan di pembagian area (mis. "bagas" → "Bagas") agar tidak dianggap orang lain
-      const typed = $('soMeName').value.trim();
-      const known = ((st.data && st.data.assign) || []).map((a) => String(a.counter).trim()).find((n) => sameName(n, typed));
-      st.me.name = known || typed; st.me.code = $('soMeCode').value.trim();
+      st.me.name = $('soMeName').value; st.me.code = $('soMeCode').value.trim();
       save(ME_KEY, st.me);
     };
     for (const id of ['soMeName', 'soMeCode']) $(id).addEventListener('change', setMe);
     $('btnSoMeOk').addEventListener('click', () => {
       setMe();
-      if (!st.me.name || !st.me.code) { st.error = 'Isi nama petugas dan kode SO.'; renderStatus(); return; }
+      if (!st.me.name || !st.me.code) { st.error = 'Pilih nama petugas dan isi kode SO.'; renderStatus(); return; }
       st.editMe = false; st.error = ''; rebuild(); render(); sync();
     });
     $('btnSoWho').addEventListener('click', () => { st.editMe = true; renderCount(); $('soMeName').focus(); });
@@ -459,7 +478,7 @@
       const card = b.closest('.soi');
       if (b.dataset.act === 'more') { card.querySelector('.soi-x').classList.toggle('open'); return; }
       if (b.dataset.act === 'eq') {
-        if (!st.me.name) { st.error = 'Isi nama petugas dulu.'; renderStatus(); return; }
+        if (!st.me.name) { st.error = 'Pilih nama petugas (dan isi kode SO) dulu.'; renderStatus(); return; }
         const r = st.rows.find((x) => x.line_id === card.dataset.line);
         card.querySelector('input[data-f="qty"]').value = r.system_qty;
         queueCount(r.line_id, { qty: r.system_qty });

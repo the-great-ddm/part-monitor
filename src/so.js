@@ -172,7 +172,10 @@
   };
 
   /**
-   * Isi laporan (array baris per sheet, siap untuk XLSX.utils.aoa_to_sheet), format mengikuti laporan SO manual.
+   * Isi laporan, format mengikuti laporan SO manual. Tiap sheet:
+   *   aoa  — array baris (cadangan polos untuk XLSX.utils.aoa_to_sheet)
+   *   kind — 'ba' (Berita Acara: s, info, note, signers) | 'table' (title, head, rows, fmt per kolom, total, group)
+   * Tampilan siap cetak (border, margin, judul berulang) dibuat src/soreport.js dari data ini.
    * meta: { date, unit, ppn, signers: { made, made_title, known, known_title, approved, approved_title }, note_part, note_bahan }
    */
   function reportSheets(rows, meta = {}) {
@@ -207,7 +210,10 @@
       aoa.push([], [], [null, 'Dibuat Oleh', null, 'Mengetahui', null, 'Menyetujui'], [], [], [], [],
         [null, sg.made || '', null, sg.known || '', null, sg.approved || ''],
         [null, sg.made_title || 'Pelaksana  ST/ADH', null, sg.known_title || 'SOM', null, sg.approved_title || 'Kepala Cabang']);
-      sheets.push({ name: cat === 'PART' ? 'BA Part' : 'BA Bahan', aoa, cols: [14, 16, 14, 16, 22, 16, 10], pct: [[13, 6], [14, 6], [15, 6], [16, 6], [21, 3]] });
+      sheets.push({ name: cat === 'PART' ? 'BA Part' : 'BA Bahan', aoa, cols: [14, 16, 14, 16, 22, 16, 10], pct: [[13, 6], [14, 6], [15, 6], [16, 6], [21, 3]],
+        kind: 'ba', cat, s, signers: sg, note: note.join('\n').trim(),
+        info: { title: title.replace(/\s+/g, ' '), hari: tanggalPanjang(meta.date).replace(', Tanggal :', ','), stockTaking: (cat === 'PART' ? 'Part' : 'Bahan') + ' DDM',
+          unit: meta.unit || '', wilayah: cat === 'PART' ? 'Part' : 'Bahan' } });
     };
     ba('BAHAN');
     ba('PART');
@@ -224,15 +230,21 @@
           r.physical, r.diff, note, Math.round(r.system_qty * p), r.diff == null ? null : Math.round(r.diff * p),
           r.counts.map((c) => c.counter).join(', '), STATUS_LABEL[r.status] || r.status];
       };
-      sheets.push({ name, aoa: [head, ...[...sys, ...extra].map(line)], cols: [5, 20, 32, 6, 6, 13, 11, 11, 5, 7, 8, 7, 9, 8, 30, 14, 14, 16, 12] });
+      const body = [...sys, ...extra].map(line);
+      const sum = (c) => body.reduce((a, r) => a + (Number(r[c]) || 0), 0);
+      sheets.push({ name, aoa: [head, ...body], cols: [5, 20, 32, 6, 6, 13, 11, 11, 5, 7, 8, 7, 9, 8, 30, 14, 14, 16, 12],
+        kind: 'table', title: 'DETAIL OPNAME ' + (cat === 'PART' ? 'SPARE PART' : 'BAHAN'), head, rows: body,
+        fmt: ['int', 't', 't', 'c', 'c', 't', 'rp', 'rp', 'c', 'qty', 'qty', 'c', 'qty', 'qty', 't', 'rp', 'rp', 't', 't'],
+        total: [null, null, 'TOTAL', null, null, null, null, null, null, sum(9), sum(10), null, sum(12), sum(13), null, sum(15), sum(16), null, null] });
     };
     detail('PART', 'Part');
     detail('BAHAN', 'Bahan');
 
     const lt2 = rows.filter((r) => r.area === 'LT2');
-    sheets.push({ name: 'List Part gd lt2', aoa: [['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'PLANT', 'SLOC', 'STORAGE BIN', 'UNIT PRICE', 'UNIT PRICE +PPN', 'CURR.', 'QTY. BIN.', 'Data Opname'],
-      ...lt2.map((r, i) => [i + 1, r.item_code, r.item_name, r.plant || '3401', r.sloc, r.bin, r.unit_price, Math.round(pricePpn(r, ppn)), 'IDR', r.qty_bin, r.physical])],
-    cols: [5, 20, 32, 6, 6, 14, 11, 11, 5, 7, 9] });
+    const lt2Head = ['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'PLANT', 'SLOC', 'STORAGE BIN', 'UNIT PRICE', 'UNIT PRICE +PPN', 'CURR.', 'QTY. BIN.', 'Data Opname'];
+    const lt2Rows = lt2.map((r, i) => [i + 1, r.item_code, r.item_name, r.plant || '3401', r.sloc, r.bin, r.unit_price, Math.round(pricePpn(r, ppn)), 'IDR', r.qty_bin, r.physical]);
+    sheets.push({ name: 'List Part gd lt2', aoa: [lt2Head, ...lt2Rows], cols: [5, 20, 32, 6, 6, 14, 11, 11, 5, 7, 9],
+      kind: 'table', title: 'LIST PART GUDANG LANTAI 2', head: lt2Head, rows: lt2Rows, fmt: ['int', 't', 't', 'c', 'c', 't', 'rp', 'rp', 'c', 'qty', 'qty'] });
 
     const bad = rows.filter((r) => r.damaged > 0 || r.expired > 0 || r.pack_damaged > 0);
     let tJual = 0, tDpp = 0;
@@ -243,17 +255,23 @@
       return [i + 1, r.item_code, r.item_name, r.category === 'PART' ? 'Part' : 'Bahan', r.plant || '3401', r.sloc, r.bin, r.unit_price, Math.round(pricePpn(r, ppn)),
         r.physical ?? r.system_qty, qty, r.expired, r.pack_damaged, r.note, jual, dpp];
     });
+    const badHead = ['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'Type Part', 'PLANT', 'SLOC', 'STORAGE BIN', 'UNIT PRICE', 'UNIT PRICE +PPN', 'QTY.', 'Total Damage', 'Expired', 'Kemasan Rusak',
+      'Keterangan', 'VS Harga Jual', 'VS Harga DPP (Jual)'];
+    const badTotal = [null, null, null, null, null, null, null, null, null, null, null, null, null, 'Total', tJual, tDpp];
     sheets.push({ name: 'Rusak & Kadaluarsa', aoa: [
-      [null, null, null, null, null, null, null, null, null, null, 'Kondisi Rusak', null, null, null, 'Potensi Lost'],
-      ['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'Type Part', 'PLANT', 'SLOC', 'STORAGE BIN', 'UNIT PRICE', 'UNIT PRICE +PPN', 'QTY.', 'Total Damage', 'Expired', 'Kemasan Rusak',
-        'Keterangan', 'VS Harga Jual', 'VS Harga DPP (Jual)'],
-      ...badRows, [null, null, null, null, null, null, null, null, null, null, null, null, null, 'Total', tJual, tDpp]],
-    cols: [5, 20, 30, 8, 6, 6, 12, 11, 11, 8, 9, 8, 9, 30, 13, 13] });
+      [null, null, null, null, null, null, null, null, null, null, 'Kondisi Rusak', null, null, null, 'Potensi Lost'], badHead, ...badRows, badTotal],
+    cols: [5, 20, 30, 8, 6, 6, 12, 11, 11, 8, 9, 8, 9, 30, 13, 13],
+    kind: 'table', title: 'DAFTAR BARANG RUSAK & KADALUARSA', head: badHead, rows: badRows, total: badTotal,
+    group: [[10, 12, 'Kondisi Rusak'], [14, 15, 'Potensi Lost']],
+    fmt: ['int', 't', 't', 'c', 'c', 'c', 't', 'rp', 'rp', 'qty', 'qty', 'qty', 'qty', 't', 'rp', 'rp'] });
 
     const adj = rows.filter((r) => r.diff != null && r.diff !== 0);
-    sheets.push({ name: 'Penyesuaian ADMS', aoa: [['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'SLOC', 'STORAGE BIN', 'Qty Sistem', 'Qty Fisik', 'Selisih', 'Arah', 'Nilai Selisih Inc PPN', 'Keterangan'],
-      ...adj.map((r, i) => [i + 1, r.item_code, r.item_name, r.sloc, r.bin, r.system_qty, r.physical, r.diff, r.diff > 0 ? 'Tambah' : 'Kurang', Math.round(r.diff * pricePpn(r, ppn)), r.note])],
-    cols: [5, 20, 32, 6, 13, 10, 10, 9, 8, 15, 30] });
+    const adjHead = ['NO', 'MATERIAL NO', 'MATERIAL DESCRIPTION', 'SLOC', 'STORAGE BIN', 'Qty Sistem', 'Qty Fisik', 'Selisih', 'Arah', 'Nilai Selisih Inc PPN', 'Keterangan'];
+    const adjRows = adj.map((r, i) => [i + 1, r.item_code, r.item_name, r.sloc, r.bin, r.system_qty, r.physical, r.diff, r.diff > 0 ? 'Tambah' : 'Kurang', Math.round(r.diff * pricePpn(r, ppn)), r.note]);
+    sheets.push({ name: 'Penyesuaian ADMS', aoa: [adjHead, ...adjRows], cols: [5, 20, 32, 6, 13, 10, 10, 9, 8, 15, 30],
+      kind: 'table', title: 'DAFTAR PENYESUAIAN STOK DI ADMS', head: adjHead, rows: adjRows,
+      fmt: ['int', 't', 't', 'c', 't', 'qty', 'qty', 'qty', 'c', 'rp', 't'],
+      total: [null, null, 'TOTAL', null, null, null, null, adjRows.reduce((a, r) => a + r[7], 0), null, adjRows.reduce((a, r) => a + r[9], 0), null] });
     return sheets;
   }
 

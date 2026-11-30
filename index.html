@@ -365,11 +365,10 @@
 
     <div id="soCount">
       <div class="so-me" id="soMeEdit">
-        <label class="grow">Nama petugas<input id="soMeName" list="soNames" maxlength="40" autocomplete="off" placeholder="pilih / ketik nama Anda"></label>
+        <label class="grow">Nama petugas<select id="soMeName"></select></label>
         <label>Kode SO<input id="soMeCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4 angka"></label>
         <button class="btn small" id="btnSoMeOk">OK</button>
       </div>
-      <datalist id="soNames"></datalist>
       <div class="so-who" id="soMeShow" hidden><span>Petugas: <b id="soWho"></b></span><button class="linkbtn" id="btnSoWho">ganti</button></div>
       <p class="hint" id="soCountClosed" hidden></p>
       <div id="soCountBody">
@@ -509,6 +508,7 @@
 <script src="src/ui.js"></script>
 <script src="src/paramui.js"></script>
 <script src="src/so.js"></script>
+<script src="src/soreport.js"></script>
 <script src="src/soui.js"></script>
 </body>
 </html>
